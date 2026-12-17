@@ -4,10 +4,12 @@ alias neo="nix run --refresh github:Ben-Heinze/nvmep2 --extra-experimental-featu
 # mep: launches the locally pinned build (no update check, starts instantly).
 # mep-update: fetches the latest mep from GitHub and rebuilds; run it when you want new features.
 # The build is kept at $MEP_LINK, which also protects it from nix garbage collection.
+# #release = clang -O3 + OpenGL. The flake's Linux default is the TinyCC/software-render
+# MEP_FAST build, which is much slower to use (especially at 4K).
 MEP_LINK="$HOME/.local/state/mep/current"
 mep-update() {
   mkdir -p "$(dirname "$MEP_LINK")"
-  nix build --refresh github:jordanschupbach/mep --out-link "$MEP_LINK" \
+  nix build --refresh github:jordanschupbach/mep#release --out-link "$MEP_LINK" \
     --extra-experimental-features flakes --extra-experimental-features nix-command
 }
 mep() {
