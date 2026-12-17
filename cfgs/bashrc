@@ -22,6 +22,31 @@ alias emc="nix run --refresh github:jordanschupbach/emc --extra-experimental-fea
 # nix configuration
 alias nixconf="sudo vim /etc/nixos/configuration.nix"
 
+# zz: one command for zipping/unzipping.
+#   zz myfolder     -> creates myfolder.zip
+#   zz archive.zip  -> extracts into ./archive/
+zz() {
+  local target="${1%/}"
+  if [ -z "$target" ]; then
+    echo "usage: zz <folder | file.zip>" >&2; return 1
+  elif [[ "$target" == *.zip ]]; then
+    local out="${target%.zip}" tmp
+    [ -e "$out" ] && { echo "zz: $out already exists" >&2; return 1; }
+    tmp="$(mktemp -d -p .)" && unzip -q "$target" -d "$tmp" || { rm -rf "$tmp"; return 1; }
+    # if the zip holds a single top-level folder, use it directly (avoids out/out/)
+    local only="$tmp/$(ls -A "$tmp" | head -1)"
+    if [ "$(ls -A "$tmp" | wc -l)" -eq 1 ] && [ -d "$only" ]; then
+      mv "$only" "$out" && rmdir "$tmp"
+    else
+      mv "$tmp" "$out"
+    fi && echo "extracted -> $out/"
+  elif [ -e "$target" ]; then
+    zip -qr "$target.zip" "$target" && echo "created -> $target.zip"
+  else
+    echo "zz: $target not found" >&2; return 1
+  fi
+}
+
 # live elapsed-time display while a command runs, e.g.: stopwatch python myscript.py
 stopwatch() {
   "$@" &

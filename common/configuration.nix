@@ -152,6 +152,7 @@ in
     flameshot
     libreoffice
     unzip
+    zip
     p7zip
   ];
 
